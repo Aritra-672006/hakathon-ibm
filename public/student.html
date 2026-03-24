@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Student Parking Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="navbar">
+  <div class="logo">Campus Parking</div>
+  <div class="nav-links">
+    <a href="#" onclick="logout()">Logout</a>
+  </div>
+</div>
+
+<div class="container">
+  <h2>Student Parking Booking</h2>
+  <div id="slots" class="slots"></div>
+</div>
+
+<script>
+const token = localStorage.getItem("token");
+if(!token) window.location.href="login.html";
+
+async function loadSlots(){
+  const res = await fetch("/api/slots", { headers:{authorization:token} });
+  const slots = await res.json();
+  let html = "";
+
+slots.forEach(slot => {
+
+  let statusClass = "";
+
+  if(slot.status === "Available"){
+      statusClass = "free";
+  }
+
+  if(slot.status === "Booked"){
+      statusClass = "booked";
+  }
+
+  if(slot.status === "Occupied"){
+      statusClass = "occupied";
+  }
+
+  if(slot.type === "teacher"){
+      statusClass = "teacher";
+  }
+
+  // show only student and common slots
+  if(slot.type === "student" || slot.type === "common"){
+
+    html += `
+    <div class="slot ${statusClass}" 
+    ${slot.status === "Available" 
+      ? `onclick="bookSlot('${slot._id}')"` : ""}>
+
+      <h3>Slot No: ${slot.slotNumber}</h3>
+      <p>Type: ${slot.type}</p>
+      <p>Status: ${slot.status}</p>
+
+    </div>
+    `
+  }
+
+})
+
+   document.getElementById("slots").innerHTML = html;
+
+  }
+
+
+
+async function bookSlot(slotId){
+
+  const res = await fetch("/api/bookings/book",{
+    method:"POST",
+    headers:{
+      "Content-Type":"application/json",
+       authorization: token
+    },
+    body:JSON.stringify({slotId})
+  });
+
+  const data = await res.json();
+
+  alert(data.message);
+
+  // location.reload();
+  loadSlots();
+
+}
+
+
+function logout(){
+  localStorage.removeItem("token");
+  window.location.href="login.html";
+}
+
+loadSlots();
+</script>
+</body>
+</html>

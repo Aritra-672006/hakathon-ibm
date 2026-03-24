@@ -1,0 +1,141 @@
+/* GLOBAL */
+body{
+  margin:0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background:#f3f4f6;
+  color:#333;
+}
+
+/* NAVBAR */
+.navbar{
+  background:#131921;
+  color:white;
+  padding:14px 30px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  position:sticky;
+  top:0;
+  z-index:1000;
+  box-shadow:0 2px 8px rgba(0,0,0,0.2);
+}
+
+.logo{
+  font-size:22px;
+  font-weight:700;
+  color:#FF9900;
+  letter-spacing:0.5px;
+}
+
+.nav-links a{
+  color:white;
+  text-decoration:none;
+  margin-left:22px;
+  font-size:14px;
+  transition:0.2s;
+}
+
+.nav-links a:hover{
+  color:#FF9900;
+}
+
+/* MAIN CONTAINER */
+.container{
+  width:92%;
+  max-width:520px;
+  margin:40px auto;
+  background:white;
+  padding:30px;
+  border-radius:10px;
+  box-shadow:0 4px 20px rgba(0,0,0,0.08);
+}
+
+/* INPUT */
+input{
+  width:100%;
+  padding:12px;
+  margin-top:12px;
+  border-radius:6px;
+  border:1px solid #ddd;
+  font-size:14px;
+  transition:0.2s;
+}
+
+input:focus{
+  border-color:#FF9900;
+  box-shadow:0 0 4px rgba(255,153,0,0.4);
+  outline:none;
+}
+
+/* BUTTON */
+button{
+  width:100%;
+  margin-top:18px;
+  padding:12px;
+  border:none;
+  border-radius:6px;
+  background:#FFD814;
+  font-size:15px;
+  font-weight:600;
+  cursor:pointer;
+  transition:0.2s;
+}
+
+button:hover{
+  background:#F7CA00;
+  transform:translateY(-1px);
+}
+
+/* CARD */
+.card{
+  background:white;
+  padding:20px;
+  margin:20px;
+  border-radius:10px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.08);
+}
+
+/* SLOT GRID */
+.slot-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+  gap:15px;
+  padding:10px;
+}
+
+/* SLOT BOX */
+.slot{
+  height:85px;
+  border-radius:10px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:600;
+  font-size:14px;
+  color:white;
+  box-shadow:0 3px 8px rgba(0,0,0,0.15);
+  transition:0.2s;
+}
+
+/* HOVER EFFECT */
+.slot:hover{
+  transform:scale(1.05);
+}
+
+/* SLOT TYPES */
+.slot.free{
+  background:#28a745;
+}
+
+.slot.booked{
+  background:#ffc107;
+  color:#333;
+}
+
+.slot.occupied{
+  background:#dc3545;
+}
+
+.slot.teacher{
+  background:#007bff;
+}

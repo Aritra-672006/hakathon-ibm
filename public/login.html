@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Campus Parking Login</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="navbar">
+  <div class="logo">Campus Parking</div>
+  <div class="nav-links">
+    <a href="login.html">Login</a>
+    <a href="register.html">Register</a>
+  </div>
+</div>
+
+<div class="container">
+  <h2>Login</h2>
+  <input id="email" placeholder="Email">
+  <input id="password" type="password" placeholder="Password">
+  <button id="loginBtn">Login</button>
+  <p style="margin-top:15px; text-align:center;">
+    New user? <a href="register.html">Register Here</a>
+  </p>
+</div>
+
+<script>
+  // Decode JWT to get user role
+  function parseJwt(token) {
+    try {
+      const base64Url = token.split('.')[1];
+      const base64 = base64Url.replace(/-/g,'+').replace(/_/g,'/');
+      const jsonPayload = decodeURIComponent(atob(base64).split('').map(c=>{
+        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+      }).join(''));
+      return JSON.parse(jsonPayload);
+    } catch(e) {
+      return null;
+    }
+  }
+
+  // Attach event listener
+  document.addEventListener("DOMContentLoaded", function() {
+    const loginBtn = document.getElementById("loginBtn");
+
+    loginBtn.addEventListener("click", async function() {
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+
+      if(!email || !password){
+        alert("Please enter email and password");
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({ email, password })
+        });
+
+        const data = await res.json();
+
+        if(data.token){
+          localStorage.setItem("token", data.token);
+
+          const decoded = parseJwt(data.token);
+
+          if(!decoded || !decoded.role){
+            alert("Cannot detect user role");
+            return;
+          }
+
+          const role = decoded.role;
+
+          // Redirect based on role
+          if(role === "student") window.location.href = "student.html";
+          else if(role === "teacher") window.location.href = "teacher.html";
+          else if(role === "staff") window.location.href = "staff.html";
+          else if(role === "admin") window.location.href = "admin.html";
+          else alert("Unknown role");
+
+        } else {
+          alert(data.message || "Login Failed");
+        }
+
+      } catch(err){
+        console.error(err);
+        alert("Server not responding");
+      }
+    });
+  });
+</script> 
+
+</body>
+</html>

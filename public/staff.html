@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Staff Parking Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="navbar">
+  <div class="logo">Campus Parking</div>
+  <div class="nav-links">
+    <a href="#" onclick="logout()">Logout</a>
+  </div>
+</div>
+
+<div class="container">
+  <h2>Staff Parking Management</h2>
+  <div id="bookings"></div>
+</div>
+
+<script>
+const token = localStorage.getItem("token");
+if(!token) window.location.href="login.html";
+async function loadBookings(){
+
+  const res = await fetch("/api/bookings", { headers:{authorization:token} });
+  const bookings = await res.json();
+
+  let html = "";
+
+  if(!Array.isArray(bookings) || bookings.length === 0){
+
+    const slotRes = await fetch("/api/slots",{headers:{authorization:token}});
+    const slots = await slotRes.json();
+
+    slots.forEach(s=>{
+      html += `
+      <div class="booking free">
+        Slot: ${s.slotNumber} | Type: ${s.type} | Status: ${s.status || "Available"}
+         ${s.status !== "Available" ? `<button onclick="freeSlot('${s._id}')">Free Slot</button>` : ""}
+      </div>`;
+    });
+
+    document.getElementById("bookings").innerHTML = html;
+    return;
+  }
+
+  bookings.forEach(b => {
+
+    let statusClass = "";
+
+    if(b.status == "Booked") statusClass = "booked";
+    if(b.status == "Active") statusClass = "occupied";
+    if(b.status == "Completed") statusClass = "free";
+
+   html += `
+   <div class="booking ${statusClass}">
+   User: ${b.userId?.name || "Unknown"} | 
+   Slot: ${b.slotId?.slotNumber || "Deleted"} | 
+   Status: ${b.status}
+   ${b.status=="Booked" ? `<button onclick="checkIn('${b._id}')">Check-In</button>` : ""}
+   ${b.status=="Active" ? `<button onclick="checkOut('${b._id}')">Check-Out</button>` : ""}
+   ${b.slotId ? `<button onclick="freeSlot('${b.slotId._id}')">Free Slot</button>` : ""}
+   </div>`;
+
+  });
+
+  document.getElementById("bookings").innerHTML = html;
+}
+
+
+
+async function checkIn(bookingId){
+  const res = await fetch("/api/bookings/checkin/" + bookingId, {
+    method:"POST",
+    headers:{authorization: token}
+  });
+  const data = await res.json();
+  alert(data.message || "Checked in");
+  loadBookings();
+}
+
+async function checkOut(bookingId){
+  const res = await fetch("/api/bookings/checkout/" + bookingId, {
+    method:"POST",
+    headers:{authorization: token}
+  });
+  const data = await res.json();
+  alert(`Checked out. Bill: ₹${data.bill}`);
+  loadBookings();
+}
+async function freeSlot(slotId){
+
+  const res = await fetch("/api/slots/free/" + slotId,{
+    method:"PUT",
+    headers:{authorization:token}
+  });
+
+  const data = await res.json();
+  alert(data.message);
+  loadBookings();
+}
+
+
+function logout(){
+  localStorage.removeItem("token");
+  window.location.href="login.html";
+}
+
+loadBookings();
+
+</script>
+</body>
+</html>
